@@ -1,0 +1,177 @@
+import {
+  Button, Badge, Card,
+  Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+  Input, Label, Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+} from "@/components/ui"
+import { Eye, Pencil, Trash2 } from "lucide-react"
+import { useLang } from "@/i18n/LanguageContext"
+import { menuItemName } from "@/lib/utils"
+import { BRAND } from "@/lib/brand"
+
+function itemTotal(order) {
+  if (!order?.order_items) return 0
+  return order.order_items.reduce((sum, oi) => sum + Number(oi.unit_price) * oi.quantity, 0)
+}
+
+export function TablesList({ tables, isLoading, onView, onEdit, onDelete }) {
+  const { t } = useLang()
+  return (
+    <Card>
+      <div className="p-5 pb-4 border-b border-[var(--color-border)]">
+        <div className="font-semibold text-[var(--color-primary)]">{t("tables.restaurantTables")}</div>
+        <div className="text-xs text-[var(--color-muted)] mt-0.5">{t("tables.manageDining")}</div>
+      </div>
+      <div className="p-2">
+        {isLoading ? (
+          <div className="text-center py-10 text-sm text-[var(--color-muted)]">{t("tables.loading")}</div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent border-none">
+                <TableHead>{t("tables.tableNum")}</TableHead>
+                <TableHead>{t("tables.capacity")}</TableHead>
+                <TableHead>{t("tables.status")}</TableHead>
+                <TableHead>{t("tables.action")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(tables || []).map(tb => (
+                <TableRow key={tb.table_id}>
+                  <TableCell className="font-semibold">{tb.table_number}</TableCell>
+                  <TableCell className="text-[var(--color-muted)]">{tb.capacity} {t("tables.guests")}</TableCell>
+                  <TableCell>
+                    <Badge variant={!tb.is_available ? "default" : "outline"}>
+                      {tb.is_available ? t("tables.available") : t("tables.occupied")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-1">
+                      <button onClick={() => onView(tb)} className="p-1.5 rounded-lg hover:bg-[var(--color-info-muted)] text-[var(--color-muted)] hover:text-[var(--color-info)] transition-colors"><Eye size={14} /></button>
+                      <button onClick={() => onEdit(tb)} className="p-1.5 rounded-lg hover:bg-[var(--color-accent-muted)] text-[var(--color-muted)] hover:text-[var(--color-warning)] transition-colors"><Pencil size={14} /></button>
+                      <button onClick={() => onDelete(tb.table_id)} className="p-1.5 rounded-lg hover:bg-[var(--color-danger-muted)] text-[var(--color-muted)] hover:text-[var(--color-danger)] transition-colors"><Trash2 size={14} /></button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {(!tables || tables.length === 0) && (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-sm text-[var(--color-muted)] py-8">{t("tables.noTablesFound")}</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </Card>
+  )
+}
+
+export function TableFormDialog({ open, onClose, title, description, form, setForm, showStatus, errorMsg, saving, onSubmit, submitLabel }) {
+  const { t } = useLang()
+  return (
+    <Dialog open={open} onOpenChange={v => !v && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
+        </DialogHeader>
+        <div className="space-y-4 mt-2">
+          <div className="space-y-1.5">
+            <Label>{t("tables.tableNum")}</Label>
+            <Input value={form.table_number} onChange={e => setForm(f => ({ ...f, table_number: e.target.value }))} placeholder="e.g. T-012" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("tables.capacity")}{showStatus ? "" : ` (${t("tables.guests")})`}</Label>
+            <Input value={form.capacity} onChange={e => setForm(f => ({ ...f, capacity: e.target.value }))} type="number" placeholder="4" />
+          </div>
+          {showStatus && (
+            <div className="space-y-1.5">
+              <Label>{t("tables.status")}</Label>
+              <Select value={form.is_available ? "Available" : "Occupied"} onValueChange={v => setForm(f => ({ ...f, is_available: v === "Available" }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Available">{t("tables.available")}</SelectItem>
+                  <SelectItem value="Occupied">{t("tables.occupied")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+        {errorMsg && <div className="text-sm text-[var(--color-danger)] bg-[var(--color-danger-muted)] border border-[var(--color-danger)]/25 rounded-xl px-3 py-2 mt-3">{errorMsg}</div>}
+        <div className="flex gap-2 justify-end mt-4">
+          <Button variant="outline" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
+          <Button onClick={onSubmit} disabled={saving}>{saving ? t("common.saving") : submitLabel}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export function TableViewDialog({ table, order, loading, onClose }) {
+  const { t, lang } = useLang()
+  return (
+    <Dialog open={!!table} onOpenChange={v => !v && onClose()}>
+      <DialogContent className="max-w-lg">
+        {table && (
+          <>
+            <div className="flex items-start justify-between mb-2">
+              <div>
+                <h2 className="text-lg font-semibold text-[var(--color-text)]">{t("tables.tableOrders")} - {table.table_number}</h2>
+                <p className="text-sm text-[var(--color-muted)]">{t("tables.viewActiveOrder")}</p>
+              </div>
+              <div className="border border-[var(--color-primary)]/40 rounded-lg px-2 py-1">
+                <span className="font-display font-bold text-xs text-[var(--color-primary)]">{BRAND.name}</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 my-3">
+              {[
+                { label: t("tables.status"), value: table.is_available ? t("tables.available") : t("tables.occupied") },
+                { label: t("tables.orderTotal"), value: `$${itemTotal(order).toFixed(2)}`, green: true },
+                { label: t("tables.capacity"), value: `${table.capacity} ${t("tables.guests")}`, green: true },
+              ].map(({ label, value, green }) => (
+                <div key={label} className="rounded-xl border border-[var(--color-border)] p-3 text-center">
+                  <div className="text-xs text-[var(--color-muted)] mb-1">{label}</div>
+                  <div className={`text-lg font-bold ${green ? "text-[var(--color-primary)]" : "text-[var(--color-text)]"}`}>{value}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="font-semibold text-[var(--color-text)] mb-3">{t("tables.activeOrder")}</div>
+            <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+              {loading ? (
+                <div className="text-center text-[var(--color-muted)] text-sm py-8">{t("common.loading")}</div>
+              ) : !order ? (
+                <div className="text-center text-[var(--color-muted)] text-sm py-8">{t("tables.noActiveOrder")}</div>
+              ) : (
+                <div className="border border-[var(--color-border)] rounded-xl p-4">
+                  <div className="font-medium text-[var(--color-text)] text-sm">{t("common.order")} #{order.order_id}</div>
+                  <div className="text-xs text-[var(--color-muted)] mb-3">{new Date(order.order_date).toLocaleString()} · {order.status}</div>
+                  {order.order_items?.map((oi) => (
+                    <div key={oi.order_item_id} className="flex gap-3 mb-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-[var(--color-text)] truncate">{menuItemName(oi.menu_item, lang)}</div>
+                        <div className="flex justify-between mt-1">
+                          <span className="text-sm text-[var(--color-text)]">${Number(oi.unit_price).toFixed(2)}</span>
+                          <span className="text-sm text-[var(--color-muted)]">{t("common.qty")}: {oi.quantity}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="border-t border-[var(--color-border)] pt-3">
+                    <div className="flex justify-between text-sm font-medium text-[var(--color-text)]">
+                      <span>{t("common.total")}</span>
+                      <span>${itemTotal(order).toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <Button variant="dark" className="w-full mt-3" onClick={onClose}>{t("common.close")}</Button>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
