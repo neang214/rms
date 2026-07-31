@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="64" viewBox="0 0 176 64" fill="none">
+  <title>RMS</title>
+  <rect width="64" height="64" rx="6" fill="#1a5fb4"/>
+  <circle cx="32" cy="17" r="3.5" fill="#fff"/>
+  <path d="M14 42a18 18 0 0 1 36 0z" fill="#fff"/>
+  <rect x="9" y="45.5" width="46" height="5" rx="1" fill="#a3bfe1"/>
+  <g stroke="#144a8f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M87.5 48V16h11a8 8 0 0 1 0 16h-11M98.5 32l7.5 16"/>
+    <path d="M119 48V16l10.5 17.5L140 16v32"/>
+    <path d="M167.93 20A8 8 0 1 0 161 32A8 8 0 1 1 154.07 44"/>
+  </g>
+</svg>

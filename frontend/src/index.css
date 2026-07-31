@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/*
+ * Classic website look (same direction as the Cambodia Commerce app):
+ * white surfaces, thin grey borders, square corners, blue links and
+ * buttons, no shadows, no gradients, system sans-serif type.
+ */
+@theme {
+  --color-primary: #1a5fb4;
+  --color-primary-light: #3584e4;
+  --color-primary-dark: #144a8f;
+  --color-primary-muted: #e8f0fb;
+
+  --color-accent: #9a6700;
+  --color-accent-light: #bf8700;
+  --color-accent-muted: #fff4d6;
+
+  --color-border: #d0d7e2;
+  --color-border-strong: #9aa5b8;
+  --color-muted: #5b6678;
+  --color-text: #1b2230;
+  --color-text-secondary: #3d4758;
+  --color-background: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-text-invert: #ffffff;
+
+  --color-success: #1a7f37;
+  --color-success-muted: #e6f4ea;
+  --color-warning: #9a6700;
+  --color-danger: #c62828;
+  --color-danger-muted: #fdeaea;
+  --color-info: #1a5fb4;
+  --color-info-muted: #e8f0fb;
+  --color-flame: #c2410c;
+  --color-flame-muted: #ffede0;
+  --color-plum: #6d3fb2;
+  --color-plum-muted: #f1eafb;
+
+  --font-sans: Arial, Helvetica, 'Kantumruy Pro', sans-serif;
+  --font-display: Arial, Helvetica, 'Kantumruy Pro', sans-serif;
+
+  /* Square corners everywhere; rounded-full stays for dots and avatars */
+  --radius-xs: 0px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-4xl: 2px;
+
+  /* Flat: no card shadows; only floating layers keep a thin one */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --shadow-xl: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --shadow-2xl: 0 2px 8px rgba(0, 0, 0, 0.25);
+
+  --text-xs: 0.85rem;
+  --text-xs--line-height: 1.3rem;
+  --text-sm: 0.95rem;
+  --text-sm--line-height: 1.45rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.2rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.35rem;
+  --text-xl--line-height: 1.85rem;
+}
+
+:root { color-scheme: light; }
+
+.dark {
+  --color-background: #11151c;
+  --color-surface: #1a2029;
+  --color-border: #2c3544;
+  --color-border-strong: #44506a;
+  --color-text: #f1f4f9;
+  --color-text-secondary: #c5cddb;
+  --color-muted: #94a0b4;
+  --color-primary: #6aa8f0;
+  --color-primary-light: #8fc0f7;
+  --color-primary-dark: #4a8fe0;
+  --color-primary-muted: #16294a;
+  --color-text-invert: #11151c;
+  --color-accent: #e3b341;
+  --color-accent-light: #f0c75e;
+  --color-accent-muted: #3a2f12;
+  --color-success: #56d364;
+  --color-success-muted: #12321c;
+  --color-warning: #e3b341;
+  --color-danger: #f47067;
+  --color-danger-muted: #3f191f;
+  --color-info: #6aa8f0;
+  --color-info-muted: #16294a;
+  --color-flame: #f0883e;
+  --color-flame-muted: #3d2214;
+  --color-plum: #bc8cff;
+  --color-plum-muted: #2b1d44;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+*, ::before, ::after {
+  border-color: var(--color-border);
+}
+
+html {
+  font-size: 15px;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Scale up micro arbitrary text classes for better readability */
+.text-\[9px\],
+.text-\[10px\] {
+  font-size: 0.78rem !important;
+  line-height: 1.15rem !important;
+}
+
+.text-\[11px\],
+.text-\[12px\] {
+  font-size: 0.85rem !important;
+  line-height: 1.25rem !important;
+}
+
+.text-\[13px\] {
+  font-size: 0.92rem !important;
+  line-height: 1.35rem !important;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 0;
+  border: 2px solid var(--color-background);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+body { transition: background-color 0.2s ease, color 0.2s ease; }
+
+h1, h2, h3 { letter-spacing: 0; }
+
+a { color: var(--color-primary); }
+
+/* No frosted-glass effects */
+[class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+@media print {
+  aside,
+  header,
+  nav,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  body, #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
